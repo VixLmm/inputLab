@@ -1,12 +1,3 @@
----
-alias:
-data:
-  - "[[2026-11-30]]"
-professor: Felipe Batista
-tags:
-  - Faculdade
-  - Desenvolvimento-de-interfaces
----
 # Ficha 2 — Radar de domínio técnico
 
 > Caderno de Dinâmicas · Engenharia de Software · Prof. Uender Amaral · 2026/2
