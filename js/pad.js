@@ -21,6 +21,11 @@
   // vem nos eixos 2/3, os gatilhos nos eixos 4 (RT) e 5 (LT) e o X/Y vem invertido (botões 3/2).
   const RAW_GEN = Object.assign({}, RAW, { X: 3, Y: 2, LT: { a: 5, t: 0, s: 1 }, RT: { a: 4, t: 0, s: 1 } });
 
+  // Chromium/CEF no Linux (OBS) para controles sem mapeamento padrão (ex.: 8BitDo Ultimate 2C):
+  // o número do botão é o código evdev menos BTN_SOUTH, com buracos (BTN_C e BTN_Z não existem).
+  // Os gatilhos chegam como botões 8 (LT) e 9 (RT); Select/Start/Home/L3/R3 vêm em 10 a 14.
+  const RAW_EVDEV = { A: 0, B: 1, X: 3, Y: 4, LB: 6, RB: 7, LT: 8, RT: 9, VIEW: 10, MENU: 11, HOME: 12, LS: 13, RS: 14 };
+
   /**
    * Descobre como um controle "cru" numera os eixos olhando o repouso dos gatilhos
    * (gatilho solto = -1): eixo 2 em -1 → xpad (cabo Xbox); eixo 4 em -1 → HID genérico.
@@ -30,6 +35,9 @@
   const rawLayoutCache = (function () { try { return JSON.parse(localStorage.getItem(LAYOUT_KEY)) || {}; } catch (e) { return {}; } })();
   function rawLayout(pad, cfg) {
     if (!pad || pad.mapping === "standard") return "standard";
+    // Numeração evdev do Chromium/OBS: sem mapeamento padrão e com 15 botões ou mais.
+    // Vem antes do cache e do palpite pelos eixos, que só valem para os layouts compactos.
+    if (pad.buttons && pad.buttons.length >= 15) return "evdev";
     const r = cfg && cfg.rsAxes;
     if (r && r.mapping === (pad.mapping || "")) return r.x === 2 ? "generic" : "xpad";
     if (rawLayoutCache[pad.id]) return rawLayoutCache[pad.id];
@@ -47,8 +55,8 @@
     // controles da Microsoft (045e) costumam ser xpad; os outros, HID genérico.
     return pad.id.indexOf("045e-") === 0 ? "xpad" : "generic";
   }
-  function tableFor(mapping) { return mapping === "standard" ? STD : mapping === "generic" ? RAW_GEN : RAW; }
-  /** "standard", "generic" ou "" (xpad): é o que vai junto com cada captura de botão. */
+  function tableFor(mapping) { return mapping === "standard" ? STD : mapping === "evdev" ? RAW_EVDEV : mapping === "generic" ? RAW_GEN : RAW; }
+  /** "standard", "evdev", "generic" ou "" (xpad): é o que vai junto com cada captura de botão. */
   function mappingOf(pad, cfg) { const l = rawLayout(pad, cfg); return l === "xpad" ? "" : l; }
 
   const PHYS_NAMES = {

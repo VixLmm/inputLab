@@ -164,7 +164,7 @@
 
   /* ---------- Leitura ao vivo dos eixos (diagnóstico) ---------- */
   let lastAxesT = 0;
-  const LAYOUT_NAMES = { standard: "padrão", xpad: "cru, tipo Xbox", generic: "cru, tipo genérico" };
+  const LAYOUT_NAMES = { standard: "padrão", xpad: "cru, tipo Xbox", generic: "cru, tipo genérico", evdev: "cru, tipo evdev (Chromium/OBS)" };
   function renderAxes(s) {
     const out = $("axesReadout");
     if (!out) return;
