@@ -677,3 +677,16 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
 .il-pad.theme-sakura .sys-icon rect, .il-pad.theme-sakura .sys-icon line { stroke: var(--sk-line); }
 .il-pad.theme-sakura .sk-guide-bg { fill: var(--sk-part); stroke: var(--sk-line); stroke-width: 2.5; }
 .il-pad.theme-sakura .sk-star { fill: none; stroke: var(--sk-line); stroke-width: 1.8; stroke-linejoin: round; }
+
+/* 26. Controles PlayStation/Xbox: pressão dos gatilhos, botão home e rastro dos analógicos */
+.il-pad .tp-meter { fill: var(--c); pointer-events: none; }
+.il-pad .tp-home .home-dot { fill: none; stroke: #6E737D; stroke-width: 2; }
+.il-pad g.tp-home.is-pressed .home-dot { stroke: var(--lc); }
+.il-pad .pad-trail line { stroke-width: 7; }
+.il-pad.theme-sakura .tp-home .fn-btn { fill: var(--sk-part); stroke: var(--sk-line); }
+.il-pad.theme-sakura .tp-home .home-dot { stroke: var(--sk-line); }
+.il-pad.theme-sakura g.is-pressed .sk-guide-bg { fill: var(--c); }
+.il-pad.theme-sakura g.is-pressed .sk-star { stroke: var(--lc); }
+.il-pad.theme-sakura .pad-trail line { stroke: var(--sk-line); }
+/* Desenho novo do Xbox: contornos do corpo, dos gatilhos e dos bumpers são linhas próprias (.tp-line) */
+.il-pad.theme-sakura .tp-part svg > .tp-line { fill: var(--sk-line); stroke: none; }

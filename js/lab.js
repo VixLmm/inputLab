@@ -79,7 +79,7 @@
     $("padAddNote").hidden = !isPad;
     $("editModeBox").hidden = isPad;
     $("baseBox").hidden = isPad;
-    $("trailBox").hidden = config.layout !== "stick";
+    $("trailBox").hidden = config.layout === "leverless";
     $("padThemeBox").hidden = config.layout !== "pad";
     $("pocketsBox").hidden = $("pocketsHelp").hidden = config.layout === "pad";
     $("cfgPockets").checked = P.pocketsOn(config);
@@ -393,7 +393,7 @@
       if (!$("cfgBaseTransparent").checked) config.baseColor = e.target.value;
       redrawPad(); renderList(); renderSelectedEditor(); persist();
     });
-    $("cfgTrail").addEventListener("change", function (e) { config.trail = e.target.checked; persist(); });
+    $("cfgTrail").addEventListener("change", function (e) { config.trail = e.target.checked; redrawPad(); persist(); });
     $("cfgPockets").addEventListener("change", function (e) { config.pockets = e.target.checked; redrawPad(); persist(); });
     $("cfgSysColor").addEventListener("input", function (e) { config.sysColor = e.target.value; redrawPad(); persist(); });
     $("cfgLevDirs").addEventListener("change", function (e) {
