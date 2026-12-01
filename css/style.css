@@ -653,11 +653,14 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
    Letras brancas sobre #FF85B3 = 2.2:1: o rótulo é decorativo (a acessibilidade
    do Lab vem do histórico em texto), igual ao desenho padrão.
    ========================================================= */
-.il-pad.theme-sakura { --sk-body: #FDE6EC; --sk-part: #FF85B3; --sk-dark: #B5667E; --sk-light: #FFB7D1; --sk-line: #FFFFFF; }
+.il-pad.theme-sakura { --sk-body: #FFE3EA; --sk-part: #FF85B3; --sk-dark: #B5667E; --sk-light: #FFB7D1; --sk-line: #FFFFFF; }
 .il-pad.theme-sakura .tp-part .tp-shape { fill: var(--sk-part); stroke: var(--sk-line); }
-.il-pad.theme-sakura .tp-base .tp-shape { fill: var(--sk-body); fill-opacity: 1; }
+.il-pad.theme-sakura .tp-base .tp-shape { fill: var(--sk-body); fill-opacity: .8; stroke: var(--sk-body); }
+/* Como no controle de referência: gatilhos e direcional vazados (só o contorno), preenchem ao apertar */
+.il-pad.theme-sakura .tp-LT .tp-shape, .il-pad.theme-sakura .tp-RT .tp-shape,
+.il-pad.theme-sakura .tp-dir .tp-shape { fill: transparent; stroke: var(--sk-body); }
 .il-pad.theme-sakura .tp-base svg > :not(.tp-shape) { stroke: var(--sk-line); }
-.il-pad.theme-sakura .tp-dir path:not(.tp-shape) { fill: var(--sk-line); }
+.il-pad.theme-sakura .tp-dir path:not(.tp-shape) { fill: var(--sk-body); }
 .il-pad.theme-sakura .tp-LS .tp-shape, .il-pad.theme-sakura .tp-RS .tp-shape { fill: var(--sk-dark); }
 .il-pad.theme-sakura .tp-LS svg > circle:not(.tp-shape), .il-pad.theme-sakura .tp-RS svg > circle:not(.tp-shape) { fill: var(--sk-part); stroke: var(--sk-line); }
 .il-pad.theme-sakura .sk-petal { fill: var(--sk-light); }
