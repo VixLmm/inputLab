@@ -645,3 +645,31 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
 .il-pad .dir-shape.dir-custom.pressed { fill: var(--c) !important; }
 .il-pad.outline .dir-shape.dir-custom { stroke: var(--c); }
 .il-dir-color { width: 2.2rem; height: 2rem; padding: .15rem; }
+
+/* =========================================================
+   25. Tema "Sakura" dos controles PlayStation/Xbox
+   Corpo rosa-claro, peças rosa com contorno branco, flor nos analógicos
+   e estrela no botão central. Ao apertar, cada peça ganha a cor do botão (--c).
+   Letras brancas sobre #FF85B3 = 2.2:1: o rótulo é decorativo (a acessibilidade
+   do Lab vem do histórico em texto), igual ao desenho padrão.
+   ========================================================= */
+.il-pad.theme-sakura { --sk-body: #FDE6EC; --sk-part: #FF85B3; --sk-dark: #B5667E; --sk-light: #FFB7D1; --sk-line: #FFFFFF; }
+.il-pad.theme-sakura .tp-part .tp-shape { fill: var(--sk-part); stroke: var(--sk-line); }
+.il-pad.theme-sakura .tp-base .tp-shape { fill: var(--sk-body); fill-opacity: 1; }
+.il-pad.theme-sakura .tp-base svg > :not(.tp-shape) { stroke: var(--sk-line); }
+.il-pad.theme-sakura .tp-dir path:not(.tp-shape) { fill: var(--sk-line); }
+.il-pad.theme-sakura .tp-LS .tp-shape, .il-pad.theme-sakura .tp-RS .tp-shape { fill: var(--sk-dark); }
+.il-pad.theme-sakura .tp-LS svg > circle:not(.tp-shape), .il-pad.theme-sakura .tp-RS svg > circle:not(.tp-shape) { fill: var(--sk-part); stroke: var(--sk-line); }
+.il-pad.theme-sakura .sk-petal { fill: var(--sk-light); }
+.il-pad.theme-sakura .sk-core { fill: var(--sk-part); }
+.il-pad.theme-sakura g.is-pressed > svg .tp-shape { fill: var(--c); }
+.il-pad.theme-sakura g.is-pressed > svg.tp-dir .tp-shape { fill: var(--sk-dark); }
+.il-pad.theme-sakura .btn-shape.tp-face-bg { fill: var(--sk-part); stroke: var(--sk-line); stroke-width: 3; }
+.il-pad.theme-sakura g.is-pressed .btn-shape.tp-face-bg { fill: var(--c); }
+.il-pad.theme-sakura .btn-label.tp-letter { fill: var(--sk-line); font-weight: 800; }
+.il-pad.theme-sakura g.is-pressed .btn-label.tp-letter { fill: var(--lc); }
+.il-pad.theme-sakura .tp-sym path, .il-pad.theme-sakura .tp-sym circle, .il-pad.theme-sakura .tp-sym rect { stroke: var(--sk-line); }
+.il-pad.theme-sakura .sys-btn .fn-btn { fill: var(--sk-part); stroke: var(--sk-line); }
+.il-pad.theme-sakura .sys-icon rect, .il-pad.theme-sakura .sys-icon line { stroke: var(--sk-line); }
+.il-pad.theme-sakura .sk-guide-bg { fill: var(--sk-part); stroke: var(--sk-line); stroke-width: 2.5; }
+.il-pad.theme-sakura .sk-star { fill: none; stroke: var(--sk-line); stroke-width: 1.8; stroke-linejoin: round; }
