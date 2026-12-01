@@ -380,6 +380,24 @@
       return v != null && (spec.s || 1) * (v - spec.t) > 0;
     }
 
+    /** Quanto o gatilho está apertado (0 a 1), ou null se o controle não informa.
+        Gatilho como eixo: repousa em -1 (vai até 1) ou em 0 (vai até 1); o menor valor já visto decide. */
+    const axisMin = {};
+    function triggerValue(pad, name) {
+      const spec = tableFor(mappingOf(pad, getConfig()))[name];
+      if (spec == null) return null;
+      if (typeof spec === "number") {
+        if (rsButtons(pad, getConfig()).indexOf(spec) >= 0) return null;
+        const b = pad.buttons[spec];
+        return b ? Math.max(0, Math.min(1, b.value)) : null;
+      }
+      const v = pad.axes[spec.a];
+      if (v == null) return null;
+      axisMin[spec.a] = Math.min(axisMin[spec.a] == null ? 0 : axisMin[spec.a], v);
+      const rest = axisMin[spec.a] < -0.5 ? -1 : 0;
+      return Math.max(0, Math.min(1, (v - rest) / (1 - rest)));
+    }
+
     function isMapped(code) {
       const cfg = getConfig();
       return !!dirOfKey(cfg, code) || activeButtons(cfg).some(function (b) { return b.key === code; });
@@ -494,7 +512,11 @@
         });
         const sys = new Set();
         if (p) SYS.forEach(function (n) { if (gpPressed(p, n[0])) sys.add(n[0]); });
-        return { dirs: dirs, dpad: dpadShown, stick: stick, axes: axes, raxes: raxes, sys: sys, rawAxes: p ? Array.from(p.axes) : [], rawButtons: p ? Array.from(p.buttons, function (b) { return b.value; }) : [], layout: p ? rawLayout(p, cfg) : null, buttons: buttons, gamepad: p ? p.id : null, mapping: p ? p.mapping : null };
+        if (p && gpPressed(p, "HOME")) sys.add("HOME");
+        // Pressão dos gatilhos (0 a 1), para o desenho mostrar o quanto LT/RT estão apertados
+        const trig = {};
+        if (p) ["LT", "RT"].forEach(function (n) { trig[n] = triggerValue(p, n); });
+        return { dirs: dirs, dpad: dpadShown, stick: stick, axes: axes, raxes: raxes, sys: sys, trig: trig, rawAxes: p ? Array.from(p.axes) : [], rawButtons: p ? Array.from(p.buttons, function (b) { return b.value; }) : [], layout: p ? rawLayout(p, cfg) : null, buttons: buttons, gamepad: p ? p.id : null, mapping: p ? p.mapping : null };
       }
     };
   }
@@ -766,6 +788,55 @@
     return { x: 0, y: 0 };
   }
 
+  let padSeq = 0;
+  /** Medidor de pressão dentro de um gatilho: preenche a partir da ponta (a parte de baixo fica atrás do bumper), recortado no formato da peça. */
+  function addMeter(inner, vb) {
+    const v = String(vb).split(/\s+/).map(Number), W = v[2], H = v[3];
+    const shape = inner.querySelector(".tp-shape");
+    const id = "il-trig-" + (++padSeq);
+    const clip = el("clipPath", { id: id }, el("defs", {}, inner));
+    const c = shape.cloneNode(true); c.removeAttribute("class"); clip.appendChild(c);
+    const rect = el("rect", { x: v[0], y: v[1], width: W, height: 0, class: "tp-meter", "clip-path": "url(#" + id + ")" });
+    inner.insertBefore(rect, shape.nextSibling);
+    let last = -1;
+    return function (level) {
+      level = Math.round(Math.max(0, Math.min(1, level)) * 100) / 100;
+      if (level === last) return;
+      last = level;
+      rect.setAttribute("height", (H * level).toFixed(1));
+      inner.parentNode.classList.toggle("is-pressed", level > 0.5);
+    };
+  }
+  /** Botão home redondo (o desenho do Trailpad não traz o guia do Xbox nem o botão PS). */
+  function drawHome(svg, h, cfg) {
+    const g = el("g", { class: "tp-part sys-btn tp-home", style: colorVars(sysColor(cfg)) }, svg);
+    const c = el("circle", { cx: h.x, cy: h.y, r: h.r, class: "fn-btn" }, g);
+    el("circle", { cx: h.x, cy: h.y, r: h.r * 0.45, class: "home-dot" }, g);
+    return c;
+  }
+  /** Rastro de um analógico: segmentos que vão sumindo, desenhados por cima do topo do analógico. */
+  function padTrail(svg, cx, cy, right) {
+    const SEGS = 16, REACH = 28, g = el("g", { class: "stick-trail pad-trail" }, svg), segs = [], pts = [];
+    for (let i = 0; i < SEGS; i++) segs.push(el("line", { x1: cx, y1: cy, x2: cx, y2: cy, "stroke-opacity": 0 }, g));
+    const calm = function () {
+      return document.documentElement.classList.contains("il-reduce-motion") ||
+        (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    };
+    const near = function (q) { return Math.abs(q[0] - cx) < 3 && Math.abs(q[1] - cy) < 3; };
+    return function (state) {
+      const m = stickOffset(null, state, right);
+      pts.push([cx + m.x * REACH, cy + m.y * REACH]); while (pts.length > SEGS + 1) pts.shift();
+      const off = calm();
+      for (let i = 0; i < SEGS; i++) {
+        const a = pts[i], b = pts[i + 1];
+        if (off || !a || !b || (near(a) && near(b)) || (Math.abs(a[0] - b[0]) < 0.3 && Math.abs(a[1] - b[1]) < 0.3)) { segs[i].setAttribute("stroke-opacity", 0); continue; }
+        segs[i].setAttribute("x1", a[0].toFixed(1)); segs[i].setAttribute("y1", a[1].toFixed(1));
+        segs[i].setAttribute("x2", b[0].toFixed(1)); segs[i].setAttribute("y2", b[1].toFixed(1));
+        segs[i].setAttribute("stroke-opacity", ((i + 1) / SEGS * 0.85).toFixed(2));
+      }
+    };
+  }
+
   /** Tema sakura: as peças vazadas (direcional, gatilhos, bumpers e botões de face) abrem um furo
       no corpo do controle, para o fundo (o jogo, no OBS) aparecer dentro delas. */
   let holeSeq = 0;
@@ -788,6 +859,23 @@
       el("circle", { cx: c.getAttribute("cx"), cy: c.getAttribute("cy"), r: c.getAttribute("r"), fill: "#000" }, mask);
     });
     base.setAttribute("mask", "url(#" + id + ")");
+    // Os gatilhos ficam atrás dos bumpers: como os bumpers são vazados, o gatilho
+    // apareceria através deles. Corta o gatilho onde o bumper está (com o contorno).
+    [["LT", "LB"], ["RT", "RB"]].forEach(function (pair) {
+      const trig = svg.querySelector(".tp-" + pair[0]), bump = svg.querySelector(".tp-" + pair[1] + " > svg");
+      if (!trig || !bump) return;
+      const mid = id + "-" + pair[0];
+      const m = el("mask", { id: mid, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 720, height: 360 }, defs);
+      el("rect", { x: 0, y: 0, width: 720, height: 360, fill: "#fff" }, m);
+      const copy = bump.cloneNode(true);
+      copy.removeAttribute("class");
+      Array.from(copy.children).forEach(function (c) {
+        if (c.classList.contains("tp-shape")) { c.setAttribute("fill", "#000"); c.setAttribute("stroke", "#000"); c.removeAttribute("class"); }
+        else c.remove();
+      });
+      m.appendChild(copy);
+      trig.setAttribute("mask", "url(#" + mid + ")");
+    });
   }
 
   /** Flor de cinco pétalas no topo do analógico (tema sakura), em coordenadas do desenho da peça. */
@@ -799,15 +887,16 @@
     }
     el("circle", { cx: cx, cy: cy, r: 6.5, class: "sk-core" }, g);
   }
-  /** Botão central com estrela (tema sakura, só no Xbox: o desenho não tem o botão guia). Decorativo. */
-  function drawStar(svg, cx, cy) {
-    const g = el("g", { class: "sk-guide", "aria-hidden": "true" }, svg);
-    el("circle", { cx: cx, cy: cy, r: 15, class: "sk-guide-bg" }, g);
+  /** Botão home com estrela (tema sakura, Xbox). Acende ao apertar o botão guia. */
+  function drawStar(svg, cx, cy, cfg) {
+    const g = el("g", { class: "sk-guide", style: colorVars(sysColor(cfg)) }, svg);
+    const bg = el("circle", { cx: cx, cy: cy, r: 15, class: "sk-guide-bg" }, g);
     const pts = [0, 2, 4, 1, 3].map(function (k) {
       const a = (-90 + 72 * k) * Math.PI / 180;
       return (cx + Math.cos(a) * 11).toFixed(2) + "," + (cy + Math.sin(a) * 11).toFixed(2);
     });
     el("polygon", { points: pts.join(" "), class: "sk-star" }, g);
+    return bg;
   }
 
   /* Pad com os desenhos do Trailpad (CC0), carregados de js/pad-assets.js.
@@ -840,12 +929,15 @@
       return ["base", "LT", "RT", "LB", "RB"].indexOf(id) < 0;
     }));
     let leftStick = null, rightStick = null;
+    const meters = {};
     order.forEach(function (id) {
       const p = part[id]; if (!p) return;
       if (SHOULDER[id]) {
         const color = colorOf(slot[id]);
         const r = place(p, svg, { color: color, style: colorVars(color) });
-        refs.btn[id] = r.svg;
+        // Gatilhos: em vez de acender inteiros, enchem conforme a pressão
+        if ((id === "LT" || id === "RT") && r.svg) meters[id] = addMeter(r.svg, p.vb);
+        else refs.btn[id] = r.svg;
       } else if (DIRS[id]) {
         const r = place(p, svg);
         r.svg.classList.add("tp-dir");
@@ -889,13 +981,28 @@
       }
     });
 
+    // Botão home (guia do Xbox / botão PS), com a cor dos botões de sistema
+    const home = ps ? { x: 359, y: 262, r: 11 } : { x: 364.5, y: 141, r: 15 };
     if (cfg.padTheme === "sakura") {
       cutHoles(svg);
       [leftStick, rightStick].forEach(function (r) { if (r && r.svg) drawFlower(r.svg, 67.35, 67.87); });
-      if (!ps) drawStar(svg, 364.5, 141);
+      refs.sys.HOME = ps ? drawHome(svg, home, cfg) : drawStar(svg, home.x, home.y, cfg);
+    } else {
+      refs.sys.HOME = drawHome(svg, home, cfg);
     }
+    // Rastro dos analógicos (como o do manche do arcade)
+    const trails = cfg.trail === false ? [] : [["LS", false], ["RS", true]].filter(function (t) { return part[t[0]]; }).map(function (t) {
+      const q = part[t[0]];
+      return padTrail(svg, q.x + q.w / 2, q.y + q.h / 2, t[1]);
+    });
 
     return function (dirs, state) {
+      Object.keys(meters).forEach(function (id) {
+        const t = state.trig ? state.trig[id] || 0 : 0;
+        // Pelo teclado (ou sem pressão informada), apertado = cheio
+        meters[id](state.buttons.has(id) && t < 0.05 ? 1 : t);
+      });
+      trails.forEach(function (tr) { tr(state); });
       if (leftStick && leftStick.svg) {
         const m = stickOffset(dirs, state);
         leftStick.svg.setAttribute("x", (part.LS.x + m.x * 9).toFixed(1));
