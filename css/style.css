@@ -668,7 +668,7 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
 .il-pad.theme-sakura .sk-core { fill: var(--sk-part); }
 .il-pad.theme-sakura g.is-pressed > svg .tp-shape { fill: var(--c); }
 .il-pad.theme-sakura g.is-pressed > svg.tp-dir .tp-shape { fill: var(--il-dpad, var(--sk-part)); }
-.il-pad.theme-sakura .btn-shape.tp-face-bg { fill: transparent; stroke: var(--sk-body); stroke-width: 3; }
+.il-pad.theme-sakura .btn-shape.tp-face-bg { fill: transparent; stroke: none; }
 .il-pad.theme-sakura g.is-pressed .btn-shape.tp-face-bg { fill: var(--c); }
 .il-pad.theme-sakura .btn-label.tp-letter { fill: var(--sk-body); font-weight: 800; }
 .il-pad.theme-sakura g.is-pressed .btn-label.tp-letter { fill: var(--lc); }
