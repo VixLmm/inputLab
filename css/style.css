@@ -658,6 +658,7 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
 .il-pad.theme-sakura .tp-base .tp-shape { fill: var(--sk-body); fill-opacity: .8; stroke: var(--sk-body); }
 /* Como no controle de referência: gatilhos e direcional vazados (só o contorno), preenchem ao apertar */
 .il-pad.theme-sakura .tp-LT .tp-shape, .il-pad.theme-sakura .tp-RT .tp-shape,
+.il-pad.theme-sakura .tp-LB .tp-shape, .il-pad.theme-sakura .tp-RB .tp-shape,
 .il-pad.theme-sakura .tp-dir .tp-shape { fill: transparent; stroke: var(--sk-body); }
 .il-pad.theme-sakura .tp-base svg > :not(.tp-shape) { stroke: var(--sk-line); }
 .il-pad.theme-sakura .tp-dir path:not(.tp-shape) { fill: var(--sk-body); }
@@ -666,12 +667,12 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
 .il-pad.theme-sakura .sk-petal { fill: var(--sk-light); }
 .il-pad.theme-sakura .sk-core { fill: var(--sk-part); }
 .il-pad.theme-sakura g.is-pressed > svg .tp-shape { fill: var(--c); }
-.il-pad.theme-sakura g.is-pressed > svg.tp-dir .tp-shape { fill: var(--sk-dark); }
-.il-pad.theme-sakura .btn-shape.tp-face-bg { fill: var(--sk-part); stroke: var(--sk-line); stroke-width: 3; }
+.il-pad.theme-sakura g.is-pressed > svg.tp-dir .tp-shape { fill: var(--sk-part); }
+.il-pad.theme-sakura .btn-shape.tp-face-bg { fill: transparent; stroke: var(--sk-body); stroke-width: 3; }
 .il-pad.theme-sakura g.is-pressed .btn-shape.tp-face-bg { fill: var(--c); }
-.il-pad.theme-sakura .btn-label.tp-letter { fill: var(--sk-line); font-weight: 800; }
+.il-pad.theme-sakura .btn-label.tp-letter { fill: var(--sk-body); font-weight: 800; }
 .il-pad.theme-sakura g.is-pressed .btn-label.tp-letter { fill: var(--lc); }
-.il-pad.theme-sakura .tp-sym path, .il-pad.theme-sakura .tp-sym circle, .il-pad.theme-sakura .tp-sym rect { stroke: var(--sk-line); }
+.il-pad.theme-sakura .tp-sym path, .il-pad.theme-sakura .tp-sym circle, .il-pad.theme-sakura .tp-sym rect { stroke: var(--sk-body); }
 .il-pad.theme-sakura .sys-btn .fn-btn { fill: var(--sk-part); stroke: var(--sk-line); }
 .il-pad.theme-sakura .sys-icon rect, .il-pad.theme-sakura .sys-icon line { stroke: var(--sk-line); }
 .il-pad.theme-sakura .sk-guide-bg { fill: var(--sk-part); stroke: var(--sk-line); stroke-width: 2.5; }

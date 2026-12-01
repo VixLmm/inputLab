@@ -375,10 +375,10 @@
       config.buttonStyle = e.target.value; redrawPad(); updateFillBox(); persist();
       $("cfgPockets").checked = P.pocketsOn(config);
     });
-    // Tema do controle: ao escolher o Sakura, os botões do controle passam a acender em rosa-escuro
+    // Tema do controle: ao escolher o Sakura, os botões do controle passam a acender em rosa
     $("cfgPadTheme").addEventListener("change", function (e) {
       config.padTheme = e.target.value;
-      if (config.padTheme === "sakura") config.pad.slots.forEach(function (s) { if (s.label !== "") s.color = "#B5667E"; });
+      if (config.padTheme === "sakura") config.pad.slots.forEach(function (s) { if (s.label !== "") s.color = "#FF85B3"; });
       redrawPad(); renderList(); renderSelectedEditor(); persist();
     });
     $("cfgButtonFill").addEventListener("input", function (e) { config.buttonFill = e.target.value; redrawPad(); persist(); });
