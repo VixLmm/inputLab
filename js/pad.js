@@ -766,6 +766,30 @@
     return { x: 0, y: 0 };
   }
 
+  /** Tema sakura: as peças vazadas (direcional, gatilhos, bumpers e botões de face) abrem um furo
+      no corpo do controle, para o fundo (o jogo, no OBS) aparecer dentro delas. */
+  let holeSeq = 0;
+  function cutHoles(svg) {
+    const base = svg.querySelector(".tp-base"); if (!base) return;
+    const id = "sk-holes-" + (++holeSeq);
+    const defs = el("defs", {}, svg);
+    const mask = el("mask", { id: id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 720, height: 360 }, defs);
+    el("rect", { x: 0, y: 0, width: 720, height: 360, fill: "#fff" }, mask);
+    svg.querySelectorAll(".tp-LT > svg, .tp-RT > svg, .tp-LB > svg, .tp-RB > svg, svg.tp-dir").forEach(function (part) {
+      const copy = part.cloneNode(true);
+      copy.removeAttribute("class");
+      Array.from(copy.children).forEach(function (c) {
+        if (c.classList.contains("tp-shape")) { c.setAttribute("fill", "#000"); c.setAttribute("stroke", "none"); c.removeAttribute("class"); }
+        else c.remove();
+      });
+      mask.appendChild(copy);
+    });
+    svg.querySelectorAll(".tp-face-bg").forEach(function (c) {
+      el("circle", { cx: c.getAttribute("cx"), cy: c.getAttribute("cy"), r: c.getAttribute("r"), fill: "#000" }, mask);
+    });
+    base.setAttribute("mask", "url(#" + id + ")");
+  }
+
   /** Flor de cinco pétalas no topo do analógico (tema sakura), em coordenadas do desenho da peça. */
   function drawFlower(parent, cx, cy) {
     const g = el("g", { class: "sk-flower" }, parent);
@@ -866,6 +890,7 @@
     });
 
     if (cfg.padTheme === "sakura") {
+      cutHoles(svg);
       [leftStick, rightStick].forEach(function (r) { if (r && r.svg) drawFlower(r.svg, 67.35, 67.87); });
       if (!ps) drawStar(svg, 364.5, 141);
     }
