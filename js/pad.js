@@ -165,9 +165,13 @@
     return cfg;
   }
 
+  /* Temas dos controles PlayStation/Xbox. "sakura": corpo rosa-claro, peças rosa com contorno branco,
+     flor nos analógicos e estrela no botão central (cores em css/style.css, seção 25). */
+  const PAD_THEMES = ["default", "sakura"];
+
   function defaultConfig() {
     return applyPreset({
-      version: 2, layout: "stick", notation: "numpad", side: "p1", history: true, preset: "generic8", buttonStyle: "outline", buttonFill: "#0B0D10", baseColor: null, baseColorPick: "#242836", trail: true, dirSource: "both", swapXY: false, swapAB: false, rsAxes: null, sysColor: SYS_COLOR, stickLayout2: true, levDirsMode: "far", pockets: null,
+      version: 2, layout: "stick", notation: "numpad", side: "p1", history: true, preset: "generic8", buttonStyle: "outline", buttonFill: "#0B0D10", baseColor: null, baseColorPick: "#242836", trail: true, dirSource: "both", swapXY: false, swapAB: false, rsAxes: null, sysColor: SYS_COLOR, stickLayout2: true, levDirsMode: "far", pockets: null, padTheme: "default",
       dirKeys: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD" },
       stick: { buttons: [] },
       leverless: { buttons: [], dirs: levDirs({}, "far") },
@@ -181,9 +185,10 @@
     if (!c || c.version !== 2) return d;
     try {
       const out = JSON.parse(JSON.stringify(c));
-      ["notation", "side", "history", "layout", "preset", "buttonStyle", "buttonFill", "baseColor", "baseColorPick", "trail", "dirSource", "swapXY", "swapAB", "rsAxes", "sysColor", "pockets"].forEach(function (k) { if (out[k] === undefined) out[k] = d[k]; });
+      ["notation", "side", "history", "layout", "preset", "buttonStyle", "buttonFill", "baseColor", "baseColorPick", "trail", "dirSource", "swapXY", "swapAB", "rsAxes", "sysColor", "pockets", "padTheme"].forEach(function (k) { if (out[k] === undefined) out[k] = d[k]; });
       out.dirKeys = Object.assign({}, d.dirKeys, out.dirKeys || {});
       if (["stick", "leverless", "pad"].indexOf(out.layout) < 0) out.layout = "stick";
+      if (PAD_THEMES.indexOf(out.padTheme) < 0) out.padTheme = "default";
       out.stick = out.stick && Array.isArray(out.stick.buttons) ? out.stick : d.stick;
       out.leverless = out.leverless && Array.isArray(out.leverless.buttons) ? out.leverless : d.leverless;
       out.leverless.dirs = out.leverless.dirs || d.leverless.dirs;
@@ -218,6 +223,7 @@
     const cfg = applyPreset(defaultConfig(), entry.preset || "generic8");
     cfg.layout = entry.layout || "stick";
     if (entry.padStyle) cfg.pad.style = entry.padStyle;
+    if (entry.padTheme) cfg.padTheme = entry.padTheme;
     if (entry.palette) recolor(cfg, entry.palette);
     return cfg;
   }
@@ -760,6 +766,26 @@
     return { x: 0, y: 0 };
   }
 
+  /** Flor de cinco pétalas no topo do analógico (tema sakura), em coordenadas do desenho da peça. */
+  function drawFlower(parent, cx, cy) {
+    const g = el("g", { class: "sk-flower" }, parent);
+    for (let k = 0; k < 5; k++) {
+      const a = (-90 + 72 * k) * Math.PI / 180;
+      el("circle", { cx: (cx + Math.cos(a) * 15).toFixed(2), cy: (cy + Math.sin(a) * 15).toFixed(2), r: 12, class: "sk-petal" }, g);
+    }
+    el("circle", { cx: cx, cy: cy, r: 6.5, class: "sk-core" }, g);
+  }
+  /** Botão central com estrela (tema sakura, só no Xbox: o desenho não tem o botão guia). Decorativo. */
+  function drawStar(svg, cx, cy) {
+    const g = el("g", { class: "sk-guide", "aria-hidden": "true" }, svg);
+    el("circle", { cx: cx, cy: cy, r: 15, class: "sk-guide-bg" }, g);
+    const pts = [0, 2, 4, 1, 3].map(function (k) {
+      const a = (-90 + 72 * k) * Math.PI / 180;
+      return (cx + Math.cos(a) * 11).toFixed(2) + "," + (cy + Math.sin(a) * 11).toFixed(2);
+    });
+    el("polygon", { points: pts.join(" "), class: "sk-star" }, g);
+  }
+
   /* Pad com os desenhos do Trailpad (CC0), carregados de js/pad-assets.js.
      Se o arquivo não estiver na página, usa o desenho em traço acima. */
   function drawPad(svg, cfg, refs) {
@@ -839,6 +865,11 @@
       }
     });
 
+    if (cfg.padTheme === "sakura") {
+      [leftStick, rightStick].forEach(function (r) { if (r && r.svg) drawFlower(r.svg, 67.35, 67.87); });
+      if (!ps) drawStar(svg, 364.5, 141);
+    }
+
     return function (dirs, state) {
       if (leftStick && leftStick.svg) {
         const m = stickOffset(dirs, state);
@@ -861,7 +892,7 @@
     opts = opts || {};
     container.innerHTML = "";
     const names = { stick: "arcade stick", leverless: "controle leverless", pad: "controle " + (cfg.pad.style === "ps" ? "estilo PlayStation" : "estilo Xbox") };
-    const svg = el("svg", { viewBox: "0 0 720 360", class: "il-pad w-100" + (cfg.buttonStyle === "filled" ? "" : cfg.buttonStyle === "classic" ? " classic" : " outline"), style: "--il-btn-fill:" + (cfg.buttonFill || "#0B0D10") + ";--il-btn-label:" + labelColor(cfg.buttonFill || "#0B0D10"), role: "img", "aria-label": "Visualização do " + names[cfg.layout] });
+    const svg = el("svg", { viewBox: "0 0 720 360", class: "il-pad w-100" + (cfg.buttonStyle === "filled" ? "" : cfg.buttonStyle === "classic" ? " classic" : " outline") + (cfg.layout === "pad" && cfg.padTheme === "sakura" ? " theme-sakura" : ""), style: "--il-btn-fill:" + (cfg.buttonFill || "#0B0D10") + ";--il-btn-label:" + labelColor(cfg.buttonFill || "#0B0D10"), role: "img", "aria-label": "Visualização do " + names[cfg.layout] });
     const refs = { btn: {}, dir: {}, sys: {} };
     let moveDirs = null;
     if (cfg.layout === "stick") moveDirs = drawStick(svg, cfg, refs, opts);
@@ -942,7 +973,7 @@
     defaultConfig: defaultConfig, normalizeConfig: normalizeConfig, applyPreset: applyPreset,
     activeButtons: activeButtons, fromGallery: fromGallery, describeInput: describeInput,
     describeGp: describeGp, portableGp: portableGp, describeKey: describeKey, dirOfKey: dirOfKey,
-    contrast: contrast, labelColor: labelColor, levDirs: levDirs, pocketsOn: pocketsOn,
+    contrast: contrast, labelColor: labelColor, levDirs: levDirs, pocketsOn: pocketsOn, PAD_THEMES: PAD_THEMES,
     InputReader: InputReader, buildPad: buildPad, History: History
   };
 })();

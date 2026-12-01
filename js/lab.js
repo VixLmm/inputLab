@@ -80,6 +80,7 @@
     $("editModeBox").hidden = isPad;
     $("baseBox").hidden = isPad;
     $("trailBox").hidden = config.layout !== "stick";
+    $("padThemeBox").hidden = config.layout !== "pad";
     $("pocketsBox").hidden = $("pocketsHelp").hidden = config.layout === "pad";
     $("cfgPockets").checked = P.pocketsOn(config);
     $("buttonCount").textContent = buttons().filter(function (b) { return b.label !== ""; }).length;
@@ -322,6 +323,7 @@
     $("cfgSide").value = config.side;
     $("cfgHistory").checked = config.history;
     $("cfgButtonStyle").value = config.buttonStyle || "outline";
+    $("cfgPadTheme").value = config.padTheme || "default";
     $("cfgButtonFill").value = config.buttonFill || "#0B0D10";
     $("cfgBaseTransparent").checked = !config.baseColor;
     $("cfgBaseColor").value = config.baseColor || config.baseColorPick || "#242836";
@@ -372,6 +374,12 @@
     $("cfgButtonStyle").addEventListener("change", function (e) {
       config.buttonStyle = e.target.value; redrawPad(); updateFillBox(); persist();
       $("cfgPockets").checked = P.pocketsOn(config);
+    });
+    // Tema do controle: ao escolher o Sakura, os botões do controle passam a acender em rosa-escuro
+    $("cfgPadTheme").addEventListener("change", function (e) {
+      config.padTheme = e.target.value;
+      if (config.padTheme === "sakura") config.pad.slots.forEach(function (s) { if (s.label !== "") s.color = "#B5667E"; });
+      redrawPad(); renderList(); renderSelectedEditor(); persist();
     });
     $("cfgButtonFill").addEventListener("input", function (e) { config.buttonFill = e.target.value; redrawPad(); persist(); });
     // Base do controle: transparente (padrão) ou numa cor escolhida
