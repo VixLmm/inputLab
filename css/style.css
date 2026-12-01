@@ -688,3 +688,5 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
 .il-pad.theme-sakura g.is-pressed .sk-guide-bg { fill: var(--c); }
 .il-pad.theme-sakura g.is-pressed .sk-star { stroke: var(--lc); }
 .il-pad.theme-sakura .pad-trail line { stroke: var(--sk-line); }
+/* Desenho novo do Xbox: contornos do corpo, dos gatilhos e dos bumpers são linhas próprias (.tp-line) */
+.il-pad.theme-sakura .tp-part svg > .tp-line { fill: var(--sk-line); stroke: none; }

@@ -888,12 +888,13 @@
     el("circle", { cx: cx, cy: cy, r: 6.5, class: "sk-core" }, g);
   }
   /** Botão home com estrela (tema sakura, Xbox). Acende ao apertar o botão guia. */
-  function drawStar(svg, cx, cy, cfg) {
+  function drawStar(svg, cx, cy, cfg, r) {
+    r = r || 15;
     const g = el("g", { class: "sk-guide", style: colorVars(sysColor(cfg)) }, svg);
-    const bg = el("circle", { cx: cx, cy: cy, r: 15, class: "sk-guide-bg" }, g);
+    const bg = el("circle", { cx: cx, cy: cy, r: r, class: "sk-guide-bg" }, g);
     const pts = [0, 2, 4, 1, 3].map(function (k) {
       const a = (-90 + 72 * k) * Math.PI / 180;
-      return (cx + Math.cos(a) * 11).toFixed(2) + "," + (cy + Math.sin(a) * 11).toFixed(2);
+      return (cx + Math.cos(a) * r * 0.73).toFixed(2) + "," + (cy + Math.sin(a) * r * 0.73).toFixed(2);
     });
     el("polygon", { points: pts.join(" "), class: "sk-star" }, g);
     return bg;
@@ -931,7 +932,7 @@
     let leftStick = null, rightStick = null;
     const meters = {};
     order.forEach(function (id) {
-      const p = part[id]; if (!p) return;
+      const p = part[id]; if (!p || id === "Home") return;
       if (SHOULDER[id]) {
         const color = colorOf(slot[id]);
         const r = place(p, svg, { color: color, style: colorVars(color) });
@@ -982,11 +983,12 @@
     });
 
     // Botão home (guia do Xbox / botão PS), com a cor dos botões de sistema
-    const home = ps ? { x: 359, y: 262, r: 11 } : { x: 364.5, y: 141, r: 15 };
+    const hp = part.Home;
+    const home = hp ? { x: hp.x + hp.w / 2, y: hp.y + hp.h / 2, r: hp.w / 2 } : ps ? { x: 359, y: 262, r: 11 } : { x: 364.5, y: 141, r: 15 };
     if (cfg.padTheme === "sakura") {
       cutHoles(svg);
       [leftStick, rightStick].forEach(function (r) { if (r && r.svg) drawFlower(r.svg, 67.35, 67.87); });
-      refs.sys.HOME = ps ? drawHome(svg, home, cfg) : drawStar(svg, home.x, home.y, cfg);
+      refs.sys.HOME = ps ? drawHome(svg, home, cfg) : drawStar(svg, home.x, home.y, cfg, home.r);
     } else {
       refs.sys.HOME = drawHome(svg, home, cfg);
     }
