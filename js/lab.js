@@ -383,7 +383,7 @@
       config.buttonStyle = e.target.value; redrawPad(); updateFillBox(); persist();
       $("cfgPockets").checked = P.pocketsOn(config);
     });
-    // Tema do controle: ao escolher o Sakura, os botões do controle passam a acender em rosa
+    // Tema do controle: ao escolher o M.K.T (valor interno "sakura"), os botões do controle passam a acender em rosa
     $("cfgPadTheme").addEventListener("change", function (e) {
       config.padTheme = e.target.value;
       fillPadColors();
