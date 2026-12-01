@@ -81,6 +81,7 @@
     $("baseBox").hidden = isPad;
     $("trailBox").hidden = config.layout === "leverless";
     $("padThemeBox").hidden = config.layout !== "pad";
+    $("padColorsBox").hidden = config.layout !== "pad";
     $("pocketsBox").hidden = $("pocketsHelp").hidden = config.layout === "pad";
     $("cfgPockets").checked = P.pocketsOn(config);
     $("buttonCount").textContent = buttons().filter(function (b) { return b.label !== ""; }).length;
@@ -274,6 +275,12 @@
   }
 
   /* ---------- Cor de fundo dos botões (só arcade/leverless no estilo contorno) ---------- */
+  /** Mostra nos seletores a cor escolhida ou, sem escolha, a cor que o tema usa. */
+  function fillPadColors() {
+    const sakura = config.padTheme === "sakura";
+    $("cfgDpadColor").value = config.dpadColor || (sakura ? "#FF85B3" : "#FF5A4E");
+    $("cfgTrailColor").value = config.stickTrailColor || (sakura ? "#FFFFFF" : "#FFC53D");
+  }
   function updateFillBox() {
     $("btnFillBox").hidden = config.layout === "pad" || config.buttonStyle !== "outline";
   }
@@ -330,6 +337,7 @@
     $("cfgBaseColor").disabled = !config.baseColor;
     $("cfgTrail").checked = config.trail !== false;
     $("cfgSysColor").value = config.sysColor || "#FFC53D";
+    fillPadColors();
     $("cfgEditMode").checked = editMode;
   }
 
@@ -378,6 +386,7 @@
     // Tema do controle: ao escolher o Sakura, os botões do controle passam a acender em rosa
     $("cfgPadTheme").addEventListener("change", function (e) {
       config.padTheme = e.target.value;
+      fillPadColors();
       if (config.padTheme === "sakura") config.pad.slots.forEach(function (s) { if (s.label !== "") s.color = "#FF85B3"; });
       redrawPad(); renderList(); renderSelectedEditor(); persist();
     });
@@ -395,6 +404,12 @@
     });
     $("cfgTrail").addEventListener("change", function (e) { config.trail = e.target.checked; redrawPad(); persist(); });
     $("cfgPockets").addEventListener("change", function (e) { config.pockets = e.target.checked; redrawPad(); persist(); });
+    // Cor do direcional aceso e do rastro dos analógicos (vazio = cor do tema)
+    $("cfgDpadColor").addEventListener("input", function (e) { config.dpadColor = e.target.value; redrawPad(); persist(); });
+    $("cfgTrailColor").addEventListener("input", function (e) { config.stickTrailColor = e.target.value; redrawPad(); persist(); });
+    $("btnPadColorsReset").addEventListener("click", function () {
+      config.dpadColor = null; config.stickTrailColor = null; fillPadColors(); redrawPad(); persist();
+    });
     $("cfgSysColor").addEventListener("input", function (e) { config.sysColor = e.target.value; redrawPad(); persist(); });
     $("cfgLevDirs").addEventListener("change", function (e) {
       placeLevDirs(e.target.value); redrawPad(); persist();
