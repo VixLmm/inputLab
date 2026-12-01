@@ -171,7 +171,7 @@
 
   function defaultConfig() {
     return applyPreset({
-      version: 2, layout: "stick", notation: "numpad", side: "p1", history: true, preset: "generic8", buttonStyle: "outline", buttonFill: "#0B0D10", baseColor: null, baseColorPick: "#242836", trail: true, dirSource: "both", swapXY: false, swapAB: false, rsAxes: null, sysColor: SYS_COLOR, stickLayout2: true, levDirsMode: "far", pockets: null, padTheme: "default",
+      version: 2, layout: "stick", notation: "numpad", side: "p1", history: true, preset: "generic8", buttonStyle: "outline", buttonFill: "#0B0D10", baseColor: null, baseColorPick: "#242836", trail: true, dirSource: "both", swapXY: false, swapAB: false, rsAxes: null, sysColor: SYS_COLOR, stickLayout2: true, levDirsMode: "far", pockets: null, padTheme: "default", dpadColor: null, stickTrailColor: null,
       dirKeys: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD" },
       stick: { buttons: [] },
       leverless: { buttons: [], dirs: levDirs({}, "far") },
@@ -185,7 +185,7 @@
     if (!c || c.version !== 2) return d;
     try {
       const out = JSON.parse(JSON.stringify(c));
-      ["notation", "side", "history", "layout", "preset", "buttonStyle", "buttonFill", "baseColor", "baseColorPick", "trail", "dirSource", "swapXY", "swapAB", "rsAxes", "sysColor", "pockets", "padTheme"].forEach(function (k) { if (out[k] === undefined) out[k] = d[k]; });
+      ["notation", "side", "history", "layout", "preset", "buttonStyle", "buttonFill", "baseColor", "baseColorPick", "trail", "dirSource", "swapXY", "swapAB", "rsAxes", "sysColor", "pockets", "padTheme", "dpadColor", "stickTrailColor"].forEach(function (k) { if (out[k] === undefined) out[k] = d[k]; });
       out.dirKeys = Object.assign({}, d.dirKeys, out.dirKeys || {});
       if (["stick", "leverless", "pad"].indexOf(out.layout) < 0) out.layout = "stick";
       if (PAD_THEMES.indexOf(out.padTheme) < 0) out.padTheme = "default";
@@ -1026,7 +1026,7 @@
     opts = opts || {};
     container.innerHTML = "";
     const names = { stick: "arcade stick", leverless: "controle leverless", pad: "controle " + (cfg.pad.style === "ps" ? "estilo PlayStation" : "estilo Xbox") };
-    const svg = el("svg", { viewBox: "0 0 720 360", class: "il-pad w-100" + (cfg.buttonStyle === "filled" ? "" : cfg.buttonStyle === "classic" ? " classic" : " outline") + (cfg.layout === "pad" && cfg.padTheme === "sakura" ? " theme-sakura" : ""), style: "--il-btn-fill:" + (cfg.buttonFill || "#0B0D10") + ";--il-btn-label:" + labelColor(cfg.buttonFill || "#0B0D10"), role: "img", "aria-label": "Visualização do " + names[cfg.layout] });
+    const svg = el("svg", { viewBox: "0 0 720 360", class: "il-pad w-100" + (cfg.buttonStyle === "filled" ? "" : cfg.buttonStyle === "classic" ? " classic" : " outline") + (cfg.layout === "pad" && cfg.padTheme === "sakura" ? " theme-sakura" : ""), style: "--il-btn-fill:" + (cfg.buttonFill || "#0B0D10") + ";--il-btn-label:" + labelColor(cfg.buttonFill || "#0B0D10") + (cfg.dpadColor ? ";--il-dpad:" + cfg.dpadColor : "") + (cfg.stickTrailColor ? ";--il-trail:" + cfg.stickTrailColor : ""), role: "img", "aria-label": "Visualização do " + names[cfg.layout] });
     const refs = { btn: {}, dir: {}, sys: {} };
     let moveDirs = null;
     if (cfg.layout === "stick") moveDirs = drawStick(svg, cfg, refs, opts);

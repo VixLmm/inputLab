@@ -400,7 +400,7 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .il-display, .il-navbar .navbar-brand 
 /* Gatilhos e bumpers acendem na cor do botão */
 .il-pad g.is-pressed > svg .tp-shape { fill: var(--c); }
 /* Direcional acende em vermelho (P1) */
-.il-pad g.is-pressed > svg.tp-dir .tp-shape { fill: var(--il-p1); }
+.il-pad g.is-pressed > svg.tp-dir .tp-shape { fill: var(--il-dpad, var(--il-p1)); }
 /* Botões de face: círculo cinza; ao apertar, ganha a cor do botão */
 .il-pad .btn-shape.tp-face-bg { fill: #333333; stroke: none; }
 .il-pad g.is-pressed .btn-shape.tp-face-bg { fill: var(--c); }
@@ -667,7 +667,7 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
 .il-pad.theme-sakura .sk-petal { fill: var(--sk-light); }
 .il-pad.theme-sakura .sk-core { fill: var(--sk-part); }
 .il-pad.theme-sakura g.is-pressed > svg .tp-shape { fill: var(--c); }
-.il-pad.theme-sakura g.is-pressed > svg.tp-dir .tp-shape { fill: var(--sk-part); }
+.il-pad.theme-sakura g.is-pressed > svg.tp-dir .tp-shape { fill: var(--il-dpad, var(--sk-part)); }
 .il-pad.theme-sakura .btn-shape.tp-face-bg { fill: transparent; stroke: var(--sk-body); stroke-width: 3; }
 .il-pad.theme-sakura g.is-pressed .btn-shape.tp-face-bg { fill: var(--c); }
 .il-pad.theme-sakura .btn-label.tp-letter { fill: var(--sk-body); font-weight: 800; }
@@ -682,13 +682,15 @@ html.il-reduce-motion .il-card.il-term, html.il-reduce-motion .il-card.il-term:h
 .il-pad .tp-meter { fill: var(--c); pointer-events: none; }
 .il-pad .tp-home .home-dot { fill: none; stroke: #6E737D; stroke-width: 2; }
 .il-pad g.tp-home.is-pressed .home-dot { stroke: var(--lc); }
-.il-pad .pad-trail line { stroke-width: 7; }
+.il-pad .pad-trail line { stroke-width: 7; stroke: var(--il-trail, var(--il-gold)); }
 .il-pad.theme-sakura .tp-home .fn-btn { fill: var(--sk-part); stroke: var(--sk-line); }
 .il-pad.theme-sakura .tp-home .home-dot { stroke: var(--sk-line); }
 .il-pad.theme-sakura g.is-pressed .sk-guide-bg { fill: var(--c); }
 .il-pad.theme-sakura g.is-pressed .sk-star { stroke: var(--lc); }
-.il-pad.theme-sakura .pad-trail line { stroke: var(--sk-line); }
+.il-pad.theme-sakura .pad-trail line { stroke: var(--il-trail, var(--sk-line)); }
 /* Desenho novo do Xbox: contornos do corpo, dos gatilhos e dos bumpers são linhas próprias (.tp-line) */
 .il-pad.theme-sakura .tp-part svg > .tp-line { fill: var(--sk-line); stroke: none; }
 /* Sakura: analógico sem o aro branco em volta */
 .il-pad.theme-sakura .tp-LS .tp-shape, .il-pad.theme-sakura .tp-RS .tp-shape { stroke: var(--sk-dark); }
+/* Sakura: sem o anel branco em volta da flor do analógico */
+.il-pad.theme-sakura .tp-LS svg > circle:not(.tp-shape), .il-pad.theme-sakura .tp-RS svg > circle:not(.tp-shape) { stroke: var(--sk-part); }

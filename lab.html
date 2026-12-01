@@ -173,6 +173,20 @@
             <input type="color" class="form-control form-control-color w-100" id="cfgSysColor" aria-describedby="sysColorHelp">
             <p class="form-text text-muted small mb-0" id="sysColorHelp">A cor que esses botões ganham quando são apertados, em todos os controles.</p>
           </div>
+          <fieldset class="mb-3" id="padColorsBox">
+            <legend class="form-label fs-6 mb-1">Cores do controle</legend>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label small" for="cfgDpadColor">Direcional aceso</label>
+                <input type="color" class="form-control form-control-color w-100" id="cfgDpadColor">
+              </div>
+              <div class="col-6">
+                <label class="form-label small" for="cfgTrailColor">Rastro dos analógicos</label>
+                <input type="color" class="form-control form-control-color w-100" id="cfgTrailColor">
+              </div>
+            </div>
+            <button type="button" class="btn btn-il-ghost btn-sm mt-2" id="btnPadColorsReset">Usar as cores do tema</button>
+          </fieldset>
           <div class="form-check form-switch mb-1" id="pocketsBox">
             <input class="form-check-input" type="checkbox" role="switch" id="cfgPockets" aria-describedby="pocketsHelp">
             <label class="form-check-label" for="cfgPockets">Rebaixo em volta dos botões</label>
