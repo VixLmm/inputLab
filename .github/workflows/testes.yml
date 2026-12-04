@@ -1,0 +1,27 @@
+name: Testes
+
+# Roda a suíte a cada push e a cada pull request. Se algum teste quebrar,
+# o PR fica vermelho e não deve ser integrado à main.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Sem argumento, o Node descobre sozinho os arquivos *.test.js.
+      # Não use "node --test tests/": no Node 22 isso tenta carregar a pasta como módulo e falha.
+      - name: Rodar os testes unitários
+        run: node --test
