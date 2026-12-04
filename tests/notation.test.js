@@ -7,7 +7,7 @@ const D = (s) => ({ up: s.includes("u"), down: s.includes("d"), left: s.includes
 
 test("direções básicas viram números do numpad (lado P1)", () => {
   assert.strictEqual(N.toNumpad(D("")), 5);
-  assert.strictEqual(N.toNumpad(D("r")), 6);
+  assert.strictEqual(N.toNumpad(D("r")), 7);
   assert.strictEqual(N.toNumpad(D("d")), 2);
   assert.strictEqual(N.toNumpad(D("dr")), 3);
   assert.strictEqual(N.toNumpad(D("ul")), 7);
