@@ -1,4 +1,4 @@
-// Testes unitários da lógica de notação — rodar com: node --test tests/
+// Testes unitários da lógica de notação — rodar com: node --test (na raiz do projeto)
 const test = require("node:test");
 const assert = require("node:assert");
 const N = require("../js/notation.js");
