@@ -110,7 +110,7 @@ Todas passam no nível AA (4.5:1 para texto normal). No modo claro, as cores for
 - **Carrossel:** pausa com o mouse em cima, com o foco do teclado, com o botão **Pausar** visível ou com "reduzir animações" (WCAG 2.2.2).
 - Mensagens dinâmicas (especial detectado, tema trocado, resultados da busca) são anunciadas por `aria-live`.
 - Imagens com texto alternativo descrevendo o que mostram (WCAG 1.1.1).
-- Auditoria com **axe-core** (regras WCAG 2.0, 2.1 e 2.2 A/AA) nas páginas, nos dois temas e na largura de celular: **0 violações** (execução manual; o relatório não está versionado neste repositório).
+- Auditoria com **axe-core** 4.14.1 (regras WCAG 2.0, 2.1 e 2.2 A/AA) nas 6 páginas, nos dois temas e em duas larguras (desktop e celular), em 05/12/2026: **0 violações** depois de corrigir uma lista malformada em `index.html`. Há verificações de contraste que o axe não decidiu e que pedem revisão manual. Relatório, limites e script para repetir em `docs/qualidade/`.
 
 ### Passo 5: Identidade visual
 A primeira versão tinha cara de "site genérico": gradientes, brilho neon, cantos muito arredondados. Na revisão da estética:
@@ -144,16 +144,16 @@ A Gamepad API entrega cada controle de um jeito, dependendo do sistema, do naveg
 
 ### Passo 9: Testes
 - Testes unitários da lógica de notação (`tests/notation.test.js`, 10 casos).
-- Testes de interface com Playwright e controles simulados (troca de layout, presets, remapeamento, troca X/Y, analógico direito nos mapeamentos padrão e cru, botões de sistema, carrossel com pausa e auditoria do axe-core): executados localmente. **Os scripts não estão versionados neste repositório** (ver seção 8).
+- Não há testes automatizados de interface neste repositório. A verificação da interface (troca de layout, presets, remapeamento, controles) foi manual, com controles físicos (tabela abaixo). Um relato anterior de testes com Playwright foi retirado por não haver scripts nem evidência.
 - Integração contínua: o GitHub Actions roda `node --test` a cada push e pull request (`.github/workflows/testes.yml`). Um pull request com teste quebrado fica vermelho e não pode ser integrado à `main`.
 - Testes com controles físicos (CachyOS Linux):
 
 | Controle | Navegador | Resultado |
 |---|---|---|
-| DualShock 4 (Sony Wireless Controller) | [preencher] | [preencher] |
-| 8BitDo Ultimate 2C Wired | Zen (Firefox) | [preencher: botões, gatilhos, analógico direito] |
-| Controle Xbox 360 com fio (driver xpad) | [preencher] | [preencher] |
-| Teclado ABNT2 | Zen e Chrome | [preencher] |
+| DualShock 4 (Sony Wireless Controller) | Sem registro | Testado manualmente no Ciclo 1 (Ficha 1); sem resultado detalhado registrado. Reconferir antes da v2.0 |
+| 8BitDo Ultimate 2C Wired | Zen (Firefox) | Gerou as correções de 24/11 (commits `cf2ab87` e `e971a71`): troca X/Y e A/B, analógico direito entregue como gatilho e botão "Detectar analógico direito". Estado atual não reconferido em 06/12/2026 |
+| Controle Xbox 360 com fio (driver xpad) | Sem registro | Sem registro de teste. O desenho Xbox existe (PRs #3, #6 e #8), mas o controle físico não foi verificado |
+| Teclado ABNT2 | Zen e Chrome | Testado manualmente (Ficha 1); as teclas são lidas por posição física (`event.code`) |
 
 ### Passo 10: Publicação
 GitHub Pages, publicado a partir da branch `main` (ver seção 7).
@@ -174,7 +174,7 @@ A `apiKey` não é uma senha: ela só identifica o projeto, e todo site com Fire
 - **Bootstrap 5.3.9** e **Bootstrap Icons**
 - **Firebase Authentication** (Firebase JS SDK 13.2.0, empacotado com esbuild em `vendor/firebase/`)
 - Web APIs: Gamepad API, Pointer Events, Clipboard API, localStorage
-- Ferramentas: VS Code/Neovim, Git e GitHub, GitHub Actions (integração contínua), Chrome DevTools, axe-core, Playwright, Node.js (`node:test`)
+- Ferramentas: VS Code/Neovim, Git e GitHub, GitHub Actions (integração contínua), Chrome DevTools, axe-core, Node.js (`node:test`)
 
 ## 7. Como publicar no GitHub Pages
 
@@ -187,7 +187,7 @@ A `apiKey` não é uma senha: ela só identifica o projeto, e todo site com Fire
 - **Overlay x foco da janela:** por segurança, os navegadores tendem a entregar os inputs do controle só para a página em foco, e há relatos de usuários do Windows com OBS 31 ou superior de que o overlay para de atualizar enquanto o jogo está em foco. Nos testes deste projeto (OBS 32.2.2 no CachyOS, Ultimate Marvel vs. Capcom 3 via Proton, em tela cheia, por 3 horas, com o OBS fora de foco) o overlay **continuou atualizando**. O Windows **não foi testado**, então o problema pode aparecer lá.
   - *Decisão:* não construir agora um programa nativo; o registro está em [`docs/adr/ADR-002-adiar-ponte-websocket.md`](docs/adr/ADR-002-adiar-ponte-websocket.md).
   - *Solução futura:* um pequeno programa nativo que lê o controle e envia os inputs por WebSocket para o overlay, como faz o plugin *input-overlay* do OBS.
-- **Presets por conta:** o login é real, mas os presets ficam no navegador, separados pela conta. Em outro computador, a conta funciona, mas os presets não aparecem. *Planejado para o Ciclo 2:* guardar no Cloud Firestore, com regras de segurança por usuário.
+- **Presets por conta:** o login é real, mas os presets ficam no navegador, separados pela conta. Em outro computador, a conta funciona, mas os presets não aparecem. *Adiado para a Iteração 3 (ADR-003):* guardar no Cloud Firestore, com regras de segurança por usuário.
 - **Contato:** o envio é simulado (o site é estático, sem servidor). *Planejado para o Ciclo 2:* integração com Formspree.
 - **Testes de interface:** não há suíte de interface automatizada versionada. A suíte que roda no CI cobre a lógica de notação (`js/notation.js`, 10 casos).
 - **Controles:** a Gamepad API muda de controle para controle. A detecção automática e os ajustes do Lab cobrem os casos testados, mas outros controles podem precisar de remapeamento.
@@ -200,7 +200,7 @@ O Ciclo 2 (InputLab 2.0) é o trabalho individual da disciplina de Engenharia de
 | Pasta | Conteúdo |
 |---|---|
 | `docs/fichas/` | Fichas do Caderno de Dinâmicas (jornada do Ciclo 1, rastreabilidade, ADRs, escopo MoSCoW, release e checklist de entrega) |
-| `docs/adr/` | Registros de decisão de arquitetura (ADR-002: ponte WebSocket adiada) |
+| `docs/adr/` | Registros de decisão de arquitetura (ADR-002: ponte WebSocket adiada; ADR-003: Firestore adiado) |
 | `docs/projeto/` | Projeto do sistema: arquitetura, UML, BPMN, modelo de dados do Firestore e protótipo de interface |
 | `docs/gestao/` | Kit de artefatos de gestão (TAP, EAP, cronograma, riscos, EVM, mudanças), backlog e registro de horas |
 
