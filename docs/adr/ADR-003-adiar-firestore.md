@@ -29,7 +29,7 @@ Sommerville (2018, cap. 22) trata a escolha de estratégia de risco; aqui a estr
 - A `v2.0` entrega CI com proteção de branch, formulário de contato real (Formspree), documentação e README alinhado ao código. A evolução funcional é pequena, e a defesa precisa assumir isso.
 - Os riscos R1, R2 e R4 do A07 ficam adiados para a Iteração 3.
 - O projeto-alvo (`docs/projeto/modelo-de-dados-firestore.md`, ADR-001) permanece como documentação.
-- Mudança registrada no A10 (M03). Pelo A08, o professor deve ser avisado por e-mail: **pendente**.
+- Mudança registrada no A10 (M03). Pelo A08, o professor foi avisado por e-mail em 06/12/2026.
 
 ## Como a decisão será verificada
 
