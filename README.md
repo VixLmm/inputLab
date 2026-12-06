@@ -2,7 +2,12 @@
 
 Personalize seu controle, veja seus inputs em notação de jogos de luta e treine sua execução.
 
-Projeto Final da disciplina **Desenvolvimento de Interfaces (2/2026)**, com o Prof. Dr. Felipe Batista da Silva.
+[![Testes](https://github.com/VixLmm/inputLab/actions/workflows/testes.yml/badge.svg)](https://github.com/VixLmm/inputLab/actions/workflows/testes.yml)
+
+Projeto desenvolvido em duas disciplinas, em dois ciclos:
+
+- **Ciclo 1 (versão inicial, tags `v1.0` e `v1.1`):** Projeto Final de **Desenvolvimento de Interfaces (2/2026)**, com o Prof. Dr. Felipe Batista da Silva.
+- **Ciclo 2 (InputLab 2.0):** trabalho individual de **Engenharia de Software** (CEUB, turma B, 2026/2), com o Prof. Uender Amaral, que evolui o mesmo sistema com integração contínua, presets na nuvem e documentação de gestão e de projeto. Veja a seção 9 e a pasta [`docs/`](docs/).
 
 > **Site publicado:** https://vixlmm.github.io/inputLab/
 > **Repositório:** https://github.com/VixLmm/inputLab
@@ -37,8 +42,10 @@ python3 -m http.server 8000
 **Testes unitários** (precisa do Node.js 18 ou mais recente):
 
 ```bash
-node --test tests/notation.test.js
+node --test
 ```
+
+Sem argumento, o Node descobre sozinho os arquivos `*.test.js`. É o mesmo comando que o GitHub Actions roda a cada push e pull request.
 
 ## 3. Estrutura de pastas
 
@@ -67,13 +74,15 @@ inputlab/
 │   └── forms.js         Validação de login, cadastro e contato
 ├── img/                 Imagens das skins (geradas pelo próprio renderizador), prints do Lab e favicon
 ├── vendor/              Bootstrap 5.3.9, Bootstrap Icons, Firebase JS SDK 13.2.0 e fontes (cópias locais)
-└── tests/               Testes unitários (node:test)
+├── tests/               Testes unitários (node:test)
+├── .github/workflows/   Integração contínua (GitHub Actions)
+└── docs/                Documentação de Engenharia de Software (fichas, ADRs, projeto, gestão)
 ```
 
 ## 4. Construção passo a passo
 
 ### Passo 1: Planejamento e escolha do tema
-A ideia inicial era só um overlay de controle para o OBS. Na pesquisa, encontrei uma limitação técnica: o navegador só entrega o controle para a janela em foco (ver seção 8). Por isso, o escopo virou um **visualizador e treinador de inputs**, que funciona bem no navegador, com o overlay como recurso secundário.
+A ideia inicial era só um overlay de controle para o OBS. Na pesquisa, encontrei relatos de que, em alguns ambientes (Windows com OBS 31 ou superior), o navegador só entrega o controle para a janela em foco (ver seção 8). Por isso, o escopo virou um **visualizador e treinador de inputs**, que funciona bem no navegador, com o overlay como recurso secundário. Nos meus testes no CachyOS o overlay continuou atualizando com o jogo em foco, mas não pude validar no Windows.
 
 ### Passo 2: Paleta de cores e WCAG
 A paleta segue uma convenção dos jogos de luta: **P1 vermelho e P2 azul**, com **dourado** para os destaques. O contraste de cada cor foi calculado com a fórmula de luminância relativa do WCAG antes de escrever o CSS:
@@ -101,7 +110,7 @@ Todas passam no nível AA (4.5:1 para texto normal). No modo claro, as cores for
 - **Carrossel:** pausa com o mouse em cima, com o foco do teclado, com o botão **Pausar** visível ou com "reduzir animações" (WCAG 2.2.2).
 - Mensagens dinâmicas (especial detectado, tema trocado, resultados da busca) são anunciadas por `aria-live`.
 - Imagens com texto alternativo descrevendo o que mostram (WCAG 1.1.1).
-- Auditoria com **axe-core** (regras WCAG 2.0, 2.1 e 2.2 A/AA) nas páginas, nos dois temas e na largura de celular: **0 violações**.
+- Auditoria com **axe-core** 4.14.1 (regras WCAG 2.0, 2.1 e 2.2 A/AA) nas 6 páginas, nos dois temas e em duas larguras (desktop e celular), em 05/12/2026: **0 violações** depois de corrigir uma lista malformada em `index.html`. Há verificações de contraste que o axe não decidiu e que pedem revisão manual. Relatório, limites e script para repetir em `docs/qualidade/`.
 
 ### Passo 5: Identidade visual
 A primeira versão tinha cara de "site genérico": gradientes, brilho neon, cantos muito arredondados. Na revisão da estética:
@@ -135,15 +144,16 @@ A Gamepad API entrega cada controle de um jeito, dependendo do sistema, do naveg
 
 ### Passo 9: Testes
 - Testes unitários da lógica de notação (`tests/notation.test.js`, 10 casos).
-- Testes de interface automatizados com Playwright e controles simulados: troca de layout, presets, remapeamento, troca X/Y, analógico direito nos mapeamentos padrão e cru, botões de sistema, carrossel com pausa e auditoria do axe-core.
+- Não há testes automatizados de interface neste repositório. A verificação da interface (troca de layout, presets, remapeamento, controles) foi manual, com controles físicos (tabela abaixo). Um relato anterior de testes com Playwright foi retirado por não haver scripts nem evidência.
+- Integração contínua: o GitHub Actions roda `node --test` a cada push e pull request (`.github/workflows/testes.yml`). Um pull request com teste quebrado fica vermelho e não pode ser integrado à `main`.
 - Testes com controles físicos (CachyOS Linux):
 
 | Controle | Navegador | Resultado |
 |---|---|---|
-| DualShock 4 (Sony Wireless Controller) | [preencher] | [preencher] |
-| 8BitDo Ultimate 2C Wired | Zen (Firefox) | [preencher: botões, gatilhos, analógico direito] |
-| Controle Xbox 360 com fio (driver xpad) | [preencher] | [preencher] |
-| Teclado ABNT2 | Zen e Chrome | [preencher] |
+| DualShock 4 (Sony Wireless Controller) | Sem registro | Testado manualmente no Ciclo 1 (Ficha 1); sem resultado detalhado registrado. Reconferir antes da v2.0 |
+| 8BitDo Ultimate 2C Wired | Zen (Firefox) | Gerou as correções de 24/11 (commits `cf2ab87` e `e971a71`): troca X/Y e A/B, analógico direito entregue como gatilho e botão "Detectar analógico direito". Estado atual não reconferido em 06/12/2026 |
+| Controle Xbox 360 com fio (driver xpad) | Sem registro | Sem registro de teste. O desenho Xbox existe (PRs #3, #6 e #8), mas o controle físico não foi verificado |
+| Teclado ABNT2 | Zen e Chrome | Testado manualmente (Ficha 1); as teclas são lidas por posição física (`event.code`) |
 
 ### Passo 10: Publicação
 GitHub Pages, publicado a partir da branch `main` (ver seção 7).
@@ -164,7 +174,7 @@ A `apiKey` não é uma senha: ela só identifica o projeto, e todo site com Fire
 - **Bootstrap 5.3.9** e **Bootstrap Icons**
 - **Firebase Authentication** (Firebase JS SDK 13.2.0, empacotado com esbuild em `vendor/firebase/`)
 - Web APIs: Gamepad API, Pointer Events, Clipboard API, localStorage
-- Ferramentas: VS Code/Neovim, Git e GitHub, Chrome DevTools, axe-core, Playwright, Node.js (`node:test`)
+- Ferramentas: VS Code/Neovim, Git e GitHub, GitHub Actions (integração contínua), Chrome DevTools, axe-core, Node.js (`node:test`)
 
 ## 7. Como publicar no GitHub Pages
 
@@ -174,14 +184,29 @@ A `apiKey` não é uma senha: ela só identifica o projeto, e todo site com Fire
 
 ## 8. Limitações conhecidas e trabalho futuro
 
-- **Overlay x foco da janela:** por segurança, os navegadores só entregam inputs do controle para a página em foco. Desde o OBS 31, a fonte de navegador segue essa regra. Enquanto o jogo estiver em foco, o overlay pode parar de atualizar.
+- **Overlay x foco da janela:** por segurança, os navegadores tendem a entregar os inputs do controle só para a página em foco, e há relatos de usuários do Windows com OBS 31 ou superior de que o overlay para de atualizar enquanto o jogo está em foco. Nos testes deste projeto (OBS 32.2.2 no CachyOS, Ultimate Marvel vs. Capcom 3 via Proton, em tela cheia, por 3 horas, com o OBS fora de foco) o overlay **continuou atualizando**. O Windows **não foi testado**, então o problema pode aparecer lá.
+  - *Decisão:* não construir agora um programa nativo; o registro está em [`docs/adr/ADR-002-adiar-ponte-websocket.md`](docs/adr/ADR-002-adiar-ponte-websocket.md).
   - *Solução futura:* um pequeno programa nativo que lê o controle e envia os inputs por WebSocket para o overlay, como faz o plugin *input-overlay* do OBS.
-- **Presets por conta:** o login é real, mas os presets ficam no navegador, separados pela conta. Em outro computador, a conta funciona, mas os presets não aparecem. *Futuro:* guardar no Cloud Firestore.
-- **Contato:** o envio é simulado (o site é estático, sem servidor). *Futuro:* integração com Formspree ou EmailJS.
+- **Presets por conta:** o login é real, mas os presets ficam no navegador, separados pela conta. Em outro computador, a conta funciona, mas os presets não aparecem. *Adiado para a Iteração 3 (ADR-003):* guardar no Cloud Firestore, com regras de segurança por usuário.
+- **Contato:** o envio é simulado (o site é estático, sem servidor). *Planejado para o Ciclo 2:* integração com Formspree.
+- **Testes de interface:** não há suíte de interface automatizada versionada. A suíte que roda no CI cobre a lógica de notação (`js/notation.js`, 10 casos).
 - **Controles:** a Gamepad API muda de controle para controle. A detecção automática e os ajustes do Lab cobrem os casos testados, mas outros controles podem precisar de remapeamento.
 - **Presets por jogo:** são sugestões de layout montadas para o projeto, não configurações oficiais dos jogos.
 
-## 9. Créditos e licenças
+## 9. Engenharia de Software: documentação e fluxo de trabalho
+
+O Ciclo 2 (InputLab 2.0) é o trabalho individual da disciplina de Engenharia de Software. O escopo, as decisões e os artefatos de gestão ficam versionados neste repositório:
+
+| Pasta | Conteúdo |
+|---|---|
+| `docs/fichas/` | Fichas do Caderno de Dinâmicas (jornada do Ciclo 1, rastreabilidade, ADRs, escopo MoSCoW, release e checklist de entrega) |
+| `docs/adr/` | Registros de decisão de arquitetura (ADR-002: ponte WebSocket adiada; ADR-003: Firestore adiado) |
+| `docs/projeto/` | Projeto do sistema: arquitetura, UML, BPMN, modelo de dados do Firestore e protótipo de interface |
+| `docs/gestao/` | Kit de artefatos de gestão (TAP, EAP, cronograma, riscos, EVM, mudanças), backlog e registro de horas |
+
+**Fluxo de trabalho.** A branch `main` é protegida: toda mudança entra por **branch e pull request**, e o PR só pode ser integrado com o check **`node-test`** verde (`.github/workflows/testes.yml`, que roda `node --test`). Como evidência, o PR #10 integrou o pipeline e o PR #11, com um teste quebrado de propósito, foi barrado e fechado sem integração.
+
+## 10. Créditos e licenças
 
 - **Trailpad** (https://github.com/chrisdejoya/Trailpad): desenhos dos controles PlayStation e Xbox e inspiração para o arcade. Licença CC0 1.0 (domínio público).
 - **Bootstrap** e **Bootstrap Icons**: licença MIT.
@@ -189,6 +214,6 @@ A `apiKey` não é uma senha: ela só identifica o projeto, e todo site com Fire
 - **Barlow Condensed** e **IBM Plex Sans/Mono**: SIL Open Font License 1.1 (licenças em `vendor/fonts/`).
 - Nomes de jogos e de controles pertencem aos seus donos; o InputLab é um projeto acadêmico sem fins lucrativos.
 
-## 10. Uso de IA
+## 11. Uso de IA
 
-O projeto foi desenvolvido com apoio do Claude (Anthropic), de forma incremental, como orientado na disciplina: a IA ajudou a escrever e revisar partes do código e a testar a acessibilidade; as decisões de escopo, os testes com controles reais e a revisão de cada mudança foram meus. A redação da Parte C.1 do relatório foi escrita por mim e avaliada com apoio de IA, que apontou erros de informação, de português e trechos pouco naturais. Detalhes na Parte D do relatório.
+No Ciclo 1, o projeto foi desenvolvido com apoio do Claude (Anthropic), de forma incremental, como orientado na disciplina: a IA ajudou a escrever e revisar partes do código e a testar a acessibilidade; as decisões de escopo, os testes com controles reais e a revisão de cada mudança foram meus. A redação da Parte C.1 do relatório foi escrita por mim e avaliada com apoio de IA, que apontou erros de informação, de português e trechos pouco naturais. Detalhes na Parte D do relatório. No Ciclo 2 (Engenharia de Software), a IA também apoiou a redação de rascunhos da documentação (fichas, ADRs, diagramas, planilha de gestão e este README); as decisões de escopo, os testes e a revisão final são minhas.
