@@ -3,6 +3,8 @@
 > Caderno de Dinâmicas · Engenharia de Software · Prof. Uender Amaral · 2026/2
 > Projeto: **InputLab** · Ciclo 2 · Data: 04/12/2026
 
+> **Rascunho para revisar.** Os campos "conceito com minhas palavras" e "página consultada" só valem depois de você ler a seção no seu exemplar e reescrever. A paginação varia por edição.
+
 **Autor:**
 Ian Sommerville.
 
