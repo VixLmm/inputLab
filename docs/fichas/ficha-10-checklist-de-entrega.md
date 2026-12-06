@@ -14,7 +14,7 @@
 - [x] Escopo da evolução priorizado por MoSCoW e limitado. → `docs/fichas/ficha-07-escopo-evolucao-ciclo-2.md`
 - [x] Plano inicial de release preenchido, com responsáveis. → `docs/fichas/ficha-08-prontidao-para-release.md` (Conferido em 06/12/2026 contra o pipeline e a proteção da `main`)
 - [x] Responsabilidades e marcos pactuados pela equipe. → `docs/fichas/ficha-09-acordo-e-iteracoes.md` (Conferido em 06/12/2026: marcos alinhados ao A04 e à Ficha 7)
-- [ ] Repositório atualizado e aplicação executando sem erro. → integrar esta iteração por PR e abrir o site publicado
+- [x] Repositório atualizado e aplicação executando sem erro. → PR #12 e #13 integrados em 06/12/2026, `Testes` verde na `main`, e https://vixlmm.github.io/inputLab/ abre normalmente
 - [x] Suíte automatizada verde e pipeline verificável. → PR #10 (https://github.com/VixLmm/inputLab/pull/10), execução verde com 10/10 testes (https://github.com/VixLmm/inputLab/actions/runs/47386454822); PR #11 com teste quebrado barrado, merge bloqueado (https://github.com/VixLmm/inputLab/actions/runs/47387190781)
 - [x] Próxima ação, responsável e prazo definidos. → abaixo
 
