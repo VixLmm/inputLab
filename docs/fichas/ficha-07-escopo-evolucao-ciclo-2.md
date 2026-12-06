@@ -1,7 +1,7 @@
 # Ficha 7 — Escopo da evolução no Ciclo 2
 
 > Caderno de Dinâmicas · Engenharia de Software · Prof. Uender Amaral · 2026/2
-> Projeto: **InputLab 2.0** · Ciclo 2 · Data: 30/11/2026
+> Projeto: **InputLab 2.0** · Ciclo 2 · Data: 30/11/2026 · Revisada em 05/12/2026 (itens 2 e 3 adiados: A10/M03, ADR-003)
 
 *Um incremento pequeno, testável e sustentável vale mais do que uma promessa ampla.*
 
@@ -10,9 +10,9 @@
 | # | Mudança ou evolução | Prioridade | Critério de aceitação | Teste ou evidência |
 |---|---|:---:|---|---|
 | 1 | Integração contínua: a suíte existente roda no GitHub Actions a cada push e PR | **M** | Pipeline verde na `main`; um PR com teste quebrado é barrado | Workflow em `.github/workflows/`; histórico de execuções no Actions |
-| 2 | Presets salvos por conta no Cloud Firestore | **M** | Preset criado no navegador A aparece no navegador B ao entrar com a mesma conta | Teste automatizado de salvar e carregar; demonstração com dois navegadores |
-| 3 | Regras de segurança do Firestore | **M** | Usuário só lê e grava os próprios presets; acesso a preset de outro usuário é negado | Regras versionadas no repositório; teste de acesso negado |
-| 4 | Formulário de contato com envio real (Formspree) | **S** | Mensagem enviada pelo site chega ao e-mail cadastrado | Print da mensagem recebida; issue fechada |
+| 2 | Presets salvos por conta no Cloud Firestore | **W** (era M) | — (adiado para a Iteração 3 em 05/12/2026). Critério original: preset criado no navegador A aparece no B com a mesma conta | ADR-003; A10/M03 |
+| 3 | Regras de segurança do Firestore | **W** (era M) | — (adiado junto com o item 2). Critério original: usuário só lê e grava os próprios presets; acesso a preset de outro usuário é negado | ADR-003; A10/M03 |
+| 4 | Formulário de contato com envio real (Formspree) | **M** (era S) | Mensagem enviada pelo site chega ao e-mail cadastrado | Print da mensagem recebida; issue fechada |
 | 5 | Ponte nativa por WebSocket para o overlay do OBS | **W** | — (fora desta entrega) | ADR justificando o adiamento |
 
 ## Recorte da Iteração 1
@@ -21,11 +21,11 @@ Planejamento e projeto da evolução: TAP, EAP, cronograma, riscos, backlog com 
 
 ## Funcionalidades explicitamente fora do escopo
 
-Ponte nativa por WebSocket para o overlay (item 5), suporte a novos tipos de controle, versão mobile e mudanças na identidade visual.
+Ponte nativa por WebSocket para o overlay (item 5), presets, regras de segurança e migração no Firestore (itens 2 e 3, adiados para a Iteração 3), suporte a novos tipos de controle, versão mobile e mudanças na identidade visual.
 
 ## Risco técnico principal
 
-Configurar mal as regras de segurança do Firestore e expor os presets de outros usuários. Um risco secundário é migrar os presets que hoje estão no `localStorage` sem que o usuário perca o que já salvou.
+Com o Firestore adiado, o incremento funcional da 2.0 é pequeno: integração contínua e formulário de contato. O risco passa a ser entregar pouca evolução; a mitigação é entregar essas duas com evidência (Actions, mensagem recebida) e documentar o projeto-alvo do Firestore para a Iteração 3. Os riscos R1 (regras mal escritas) e R2 (perda de presets na migração) ficam adiados com ele.
 
 ## Definição de pronto da evolução
 
